@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>sayedaloud - Mobile Request</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --primary: #1a237e;
+            --bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            direction: rtl;
+            -webkit-text-size-adjust: 100%; /* Fix for iPhone text resizing */
+        }
+
+        .brand-header {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2rem;
+            margin: 10px 0;
+            font-weight: 700;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 950px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+
+        .input-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        h2 { color: var(--primary); font-size: 1.2rem; border-right: 5px solid var(--primary); padding-right: 10px; margin-bottom: 20px; }
+
+        .field { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Tajawal';
+            font-size: 16px; /* Critical: Prevents iPhone auto-zoom */
+            box-sizing: border-box;
+            background-color: #fff;
+            -webkit-appearance: none; /* Reset for iOS */
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .days-badge {
+            background: #e8eaf6;
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border: 1px solid #c5cae9;
+        }
+
+        .sig-container {
+            border: 2px dashed #bbb;
+            background: #fff;
+            border-radius: 8px;
+            position: relative;
+            touch-action: none; /* Disables browser handling of touches */
+            overflow: hidden;
+        }
+        
+        #sig-canvas { 
+            width: 100%; 
+            height: 160px; 
+            touch-action: none; 
+            display: block;
+        }
+
+        .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Tajawal';
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn-gen { background: var(--primary); color: white; }
+        .btn-screenshot { background: #2e7d32; color: white; display: none; }
+        .btn-clear { background: #f44336; color: white; font-size: 0.8rem; width: 100%; margin-top: 5px; }
+
+        #preview-box {
+            background: white;
+            padding: 30px;
+            border-radius: 4px;
+            min-height: 600px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        .letter-content { line-height: 1.8; text-align: justify; margin-top: 20px; }
+        .sig-img { width: 150px; border-bottom: 1px solid #000; }
+        .count-bracket { color: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1 class="brand-header">sayedaloud</h1>
+
+<div class="main-container">
+    <div class="input-card">
+        <h2>نموذج طلب إجازة</h2>
+        
+        <div class="field">
+            <label>اسم الموظف</label>
+            <input type="text" id="name" placeholder="الاسم الكامل">
+        </div>
+        
+        <div class="row">
+            <div class="field">
+                <label>الرقم الوظيفي</label>
+                <input type="text" id="empID">
+            </div>
+            <div class="field">
+                <label>الفرع</label>
+                <input type="text" id="branch">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label>من تاريخ</label>
+                <input type="date" id="dateFrom">
+            </div>
+            <div class="field">
+                <label>إلى تاريخ</label>
+                <input type="date" id="dateTo">
+            </div>
+        </div>
+
+        <div id="daysCountDisplay" class="days-badge">إجمالي الأيام: 0 يوم</div>
+
+        <div class="field">
+            <label>السبب</label>
+            <textarea id="reason" rows="2" placeholder="السبب..."></textarea>
+        </div>
+
+        <div class="field">
+            <label>التوقيع (وقع بيدك داخل المربع)</label>
+            <div class="sig-container">
+                <canvas id="sig-canvas"></canvas>
+            </div>
+            <button class="btn-clear" id="clearBtn" type="button">مسح التوقيع</button>
+        </div>
+
+        <div class="actions">
+            <button class="btn-gen" onclick="generateLetter()">توليد الخطاب</button>
+            <button class="btn-screenshot" id="shotBtn" onclick="takeScreenshot()">حفظ كصورة (Screenshot)</button>
+        </div>
+    </div>
+
+    <div id="capture-area">
+        <div id="preview-box">
+            <div id="inner-content">
+                <p style="text-align: center; color: #999; margin-top: 100px;">بانتظار البيانات...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('sig-canvas');
+    let signaturePad;
+
+    function initSignature() {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        canvas.getContext("2d").scale(ratio, ratio);
+        
+        if (signaturePad) signaturePad.off(); // clear old listeners
+        signaturePad = new SignaturePad(canvas, {
+            backgroundColor: 'rgba(255, 255, 255, 0)',
+            penColor: 'rgb(0, 0, 0)'
+        });
+    }
+
+    // Force initialization for iOS Safari
+    window.addEventListener('load', initSignature);
+    window.addEventListener('resize', initSignature);
+
+    document.getElementById('clearBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        signaturePad.clear();
+    });
+
+    // iOS specific Date calculation fix
+    function calculateDays() {
+        const d1Value = document.getElementById('dateFrom').value;
+        const d2Value = document.getElementById('dateTo').value;
+        
+        if (d1Value && d2Value) {
+            const d1 = new Date(d1Value);
+            const d2 = new Date(d2Value);
+            
+            // getTime() is more reliable on iOS Safari
+            const diffTime = d2.getTime() - d1.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; 
+            
+            if (diffDays > 0) {
+                document.getElementById('daysCountDisplay').innerText = `إجمالي الأيام: ${diffDays} يوم`;
+                return diffDays;
+            }
+        }
+        document.getElementById('daysCountDisplay').innerText = `إجمالي الأيام: 0 يوم`;
+        return 0;
+    }
+
+    // Bind multiple events for iOS compatibility
+    ['input', 'change', 'blur'].forEach(evt => {
+        document.getElementById('dateFrom').addEventListener(evt, calculateDays);
+        document.getElementById('dateTo').addEventListener(evt, calculateDays);
+    });
+
+    function generateLetter() {
+        const days = calculateDays();
+        const data = {
+            name: document.getElementById('name').value || "................",
+            id: document.getElementById('empID').value || "................",
+            branch: document.getElementById('branch').value || "................",
+            from: document.getElementById('dateFrom').value,
+            to: document.getElementById('dateTo').value,
+            reason: document.getElementById('reason').value || "ظروف خاصة",
+            today: new Date().toLocaleDateString('ar-EG')
+        };
+
+        if (signaturePad.isEmpty()) { 
+            alert("يرجى وضع التوقيع أولاً"); 
+            return; 
+        }
+        if (days <= 0) { 
+            alert("يرجى اختيار تواريخ صحيحة"); 
+            return; 
+        }
+
+        const sigImg = signaturePad.toDataURL();
+
+        const template = `
+            <div style="text-align: left;">التاريخ: ${data.today}</div>
+            <div style="margin-top: 30px;">
+                <strong>إلى السيد مدير الموارد البشرية المحترم</strong><br>
+                <strong>الفرع: ${data.branch}</strong>
+            </div>
+            
+            <div class="letter-content">
+                <h3 style="text-align: center;">موضوع: طلب إجازة</h3>
+                نرجو من سيادتكم التكرم بالموافقه على طلب الاجازه المقدم اليكم من تاريخ <strong>${data.from}</strong> إلى تاريخ <strong>${data.to}</strong> 
+                <span class="count-bracket"> (إجمالي المدة: ${days} يوم)</span>، وذلك بسبب: ${data.reason}.
+                <br><br>
+                ولسيادتكم جزيل الشكر.
+            </div>
+
+            <div style="margin-top: 60px;">
+                ،، وتقبلوا فائق الاحترام والتقدير<br><br>
+                <strong>الاسم:</strong> ${data.name}<br>
+                <strong>الرقم الوظيفي:</strong> ${data.id}<br><br>
+                <strong>التوقيع:</strong><br>
+                <img src="${sigImg}" class="sig-img">
+            </div>
+        `;
+
+        document.getElementById('inner-content').innerHTML = template;
+        document.getElementById('shotBtn').style.display = 'block';
+        
+        // Ensure the preview is visible
+        window.scrollTo({
+            top: document.getElementById('capture-area').offsetTop,
+            behavior: 'smooth'
+        });
+    }
+
+    function takeScreenshot() {
+        const element = document.getElementById('preview-box');
+        html2canvas(element, {
+            scale: 2,
+            backgroundColor: "#ffffff",
+            useCORS: true,
+            scrollX: 0,
+            scrollY: -window.scrollY // Fix for captures when scrolled on iOS
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'sayedaloud_leave.png';
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    }
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
